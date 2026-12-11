@@ -1,0 +1,9 @@
+## Interface: 16001
+## Title: |cff1784d1ElvUI|r Battleground Hider
+## Notes: Hides ElvUI party and raid frames inside battlegrounds without touching your ElvUI profile.
+## Author: Huseyin Uslu
+## Version: 1.0.0
+## RequiredDeps: ElvUI
+## SavedVariables: ElvUI_BattlegroundHiderDB
+
+ElvUI_BattlegroundHider.lua
