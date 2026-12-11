@@ -81,7 +81,7 @@ jobs:
             --title "${{ steps.meta.outputs.tag }}" \
             --generate-notes
 
-      # Needs: repo secret CF_API_TOKEN (https://authors.curseforge.com/account/api-tokens)
+      # Needs: repo secret CF_API_TOKEN (https://legacy.curseforge.com/account/api-tokens)
       # and "## X-Curse-Project-ID: <id>" in the TOC. Skipped when either is missing.
       # Optional repo variable CF_GAME_VERSION overrides the game version name
       # that is otherwise derived from the TOC interface (16001 -> 1.60.1).
