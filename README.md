@@ -48,6 +48,17 @@ Eltruism's battleground option wrote `"hide"` into the profile itself. If that i
 stay hidden everywhere. The addon warns once at login when it sees this and changes nothing by itself;
 `/bghider repair` shows exactly what would be reset, `/bghider repair confirm` applies it.
 
+## Releasing
+
+Releases are built by GitHub Actions (`.github/workflows/release.yml`) on every push to `master`:
+
+1. Bump `## Version:` in the `.toc` on `develop`.
+2. Merge `develop` into `master` and push.
+3. CI builds the zip, creates the `v<version>` GitHub release with the zip attached, and uploads the same
+   file to CurseForge (needs the `CF_API_TOKEN` repository secret).
+
+If the version tag already exists, the run is skipped. No zip is committed to the repository.
+
 ## Saved variables
 
 `ElvUI_BattlegroundHiderDB` (account-wide): `enabled`, `debug`. No ElvUI data is stored.
