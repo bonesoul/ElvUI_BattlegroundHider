@@ -10,6 +10,10 @@
 </p>
 
 <p align="center">
+  Brought to you by <a href="https://wowtrack.gg/"><b>wowtrack.gg</b></a>
+</p>
+
+<p align="center">
   <a href="https://www.curseforge.com/wow/addons/elvui-battleground-hider"><img src="https://img.shields.io/curseforge/dt/1868413?label=CurseForge%20downloads&color=f16436" alt="CurseForge downloads"></a>
   <a href="https://github.com/bonesoul/ElvUI_BattlegroundHider/releases/latest"><img src="https://img.shields.io/github/v/release/bonesoul/ElvUI_BattlegroundHider?label=latest" alt="Latest release"></a>
 </p>
@@ -152,3 +156,9 @@ If the version tag already exists, the run is skipped. No zip is committed to th
 </details>
 
 See [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
+
+---
+
+<p align="center">
+  ElvUI Battleground Hider is brought to you by <a href="https://wowtrack.gg/"><b>wowtrack.gg</b></a>.
+</p>
