@@ -64,7 +64,7 @@ for combat to end before touching protected frames.
 - **Manual:** download the zip from the [latest release](https://github.com/bonesoul/ElvUI_BattlegroundHider/releases/latest)
   and extract it into `Interface\AddOns`.
 
-Requires ElvUI. Built for WoW Forever (interface 16001) with ElvUI 16.04.
+Requires ElvUI. Works on **retail** World of Warcraft (interface 120107) and **WoW Forever** (interface 16001), built against ElvUI 16.04. One download covers both.
 
 ## Commands
 

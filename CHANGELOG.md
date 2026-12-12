@@ -3,6 +3,13 @@
 What changed in each version of ElvUI Battleground Hider, newest first. The release workflow uses the
 section of the version being released as the notes of its GitHub release and as the CurseForge changelog.
 
+## 1.0.4 - 2026-12-12
+
+### New
+
+- Retail support: the addon now also loads on retail World of Warcraft (interface 120107) next to
+  WoW Forever. The same file works on both clients, and it is published for both on CurseForge.
+
 ## 1.0.3 - 2026-12-12
 
 ### New

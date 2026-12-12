@@ -1,4 +1,4 @@
-## Interface: 16001
+## Interface: 16001, 120107
 ## Title: |cff1784d1ElvUI|r Battleground Hider
 ## Notes: Hides ElvUI party and raid frames inside battlegrounds without touching your ElvUI profile.
 ## Author: Huseyin Uslu

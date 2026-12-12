@@ -32,7 +32,7 @@ jobs:
           field() { grep -m1 -i "^## *$1:" "$toc" | cut -d: -f2- | tr -d '\r' | xargs || true; }
 
           version="$(field Version)"
-          interface="$(field Interface | cut -d, -f1 | xargs)"
+          interfaces="$(field Interface | tr -d ' ')"
           project_id="$(field X-Curse-Project-ID)"
 
           if [ -z "$version" ]; then
@@ -50,7 +50,7 @@ jobs:
           {
             echo "version=$version"
             echo "tag=$tag"
-            echo "interface=$interface"
+            echo "interfaces=$interfaces"
             echo "project_id=$project_id"
             echo "zip=dist/$ADDON-$version.zip"
           } >> "$GITHUB_OUTPUT"
@@ -95,15 +95,16 @@ jobs:
 
       # Needs: repo secret CF_API_TOKEN (https://legacy.curseforge.com/account/api-tokens)
       # and "## X-Curse-Project-ID: <id>" in the TOC. Skipped when either is missing.
-      # Optional repo variable CF_GAME_VERSION overrides the game version name
-      # that is otherwise derived from the TOC interface (16001 -> 1.60.1).
+      # The file is tagged with one CurseForge game version per interface listed
+      # in the TOC (16001 -> 1.60.1 Forever, 120107 -> 12.1.7 retail). The optional
+      # repo variable CF_GAME_VERSION (comma separated names) overrides that list.
       - name: Upload to CurseForge
         if: steps.meta.outputs.skip == 'false'
         env:
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           CF_GAME_VERSION: ${{ vars.CF_GAME_VERSION }}
           PROJECT_ID: ${{ steps.meta.outputs.project_id }}
-          INTERFACE: ${{ steps.meta.outputs.interface }}
+          INTERFACES: ${{ steps.meta.outputs.interfaces }}
           VERSION: ${{ steps.meta.outputs.version }}
           TAG: ${{ steps.meta.outputs.tag }}
           ZIP: ${{ steps.meta.outputs.zip }}
@@ -114,23 +115,33 @@ jobs:
             exit 0
           fi
 
-          game_version="$CF_GAME_VERSION"
-          if [ -z "$game_version" ]; then
-            game_version="$((INTERFACE / 10000)).$((INTERFACE % 10000 / 100)).$((INTERFACE % 100))"
+          names="$CF_GAME_VERSION"
+          if [ -z "$names" ]; then
+            for i in ${INTERFACES//,/ }; do
+              names="${names:+$names,}$((i / 10000)).$((i % 10000 / 100)).$((i % 100))"
+            done
           fi
 
           versions="$(curl -fsS -H "X-Api-Token: $CF_API_TOKEN" https://wow.curseforge.com/api/game/wow/versions || curl -fsS -H "X-Api-Token: $CF_API_TOKEN" https://wow.curseforge.com/api/game/versions)"
-          version_id="$(jq -r --arg n "$game_version" '[.[] | select(.name == $n)][0].id // empty' <<<"$versions")"
-          if [ -z "$version_id" ]; then
-            echo "::error::CurseForge has no game version named '$game_version'. Set the CF_GAME_VERSION repo variable to one of the names below."
-            jq -r '.[].name' <<<"$versions" | sort -V | tail -n 40
-            exit 1
-          fi
-          echo "CurseForge game version: $game_version (id $version_id)"
+          # Every name must resolve: a file missing one of its game versions would
+          # silently not show up for that client.
+          ids=""
+          IFS=, read -ra name_list <<<"$names"
+          for name in "${name_list[@]}"; do
+            name="$(xargs <<<"$name")"
+            id="$(jq -r --arg n "$name" '[.[] | select(.name == $n)][0].id // empty' <<<"$versions")"
+            if [ -z "$id" ]; then
+              echo "::error::CurseForge has no game version named '$name'. Set the CF_GAME_VERSION repo variable to names from the list below."
+              jq -r '.[].name' <<<"$versions" | sort -V | tail -n 40
+              exit 1
+            fi
+            echo "CurseForge game version: $name (id $id)"
+            ids="${ids:+$ids,}$id"
+          done
 
           changelog="$(gh release view "$TAG" --json body -q .body || true)"
-          metadata="$(jq -n --arg name "$VERSION" --arg log "${changelog:-Release $VERSION}" --argjson gv "$version_id" \
-            '{displayName: $name, changelog: $log, changelogType: "markdown", releaseType: "release", gameVersions: [$gv]}')"
+          metadata="$(jq -n --arg name "$VERSION" --arg log "${changelog:-Release $VERSION}" --argjson gv "[$ids]" \
+            '{displayName: $name, changelog: $log, changelogType: "markdown", releaseType: "release", gameVersions: $gv}')"
 
           curl -fsS -H "X-Api-Token: $CF_API_TOKEN" \
             --form-string "metadata=$metadata" \
