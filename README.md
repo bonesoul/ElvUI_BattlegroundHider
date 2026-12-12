@@ -18,7 +18,8 @@ back the moment you leave.
 Everything else (player, target, focus, pet, boss, arena enemy frames, tank/assist, raid pets) is left
 alone, and nothing changes in dungeons, raids or the open world.
 
-**Arenas are opt-in.** If your arena frame addon also shows your own team, `/bghider arena` makes the addon
+**Arenas are opt-in.** If your arena frame addon (**sArena**, **Gladius**, **GladiusEx** and similar) also
+shows your own team, `/bghider arena` makes the addon
 hide the same ElvUI party and raid frames inside arenas. It is off by default, because many arena addons
 only show enemies and you still need ElvUI's party frames there.
 
