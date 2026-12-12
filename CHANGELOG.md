@@ -3,7 +3,7 @@
 What changed in each version of ElvUI Battleground Hider, newest first. The release workflow uses the
 section of the version being released as the notes of its GitHub release and as the CurseForge changelog.
 
-## 1.1.0 - 2026-12-12
+## 1.0.3 - 2026-12-12
 
 ### New
 
