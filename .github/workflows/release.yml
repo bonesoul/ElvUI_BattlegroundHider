@@ -59,7 +59,7 @@ jobs:
         if: steps.meta.outputs.skip == 'false'
         run: |
           mkdir -p "dist/$ADDON"
-          cp "$ADDON.toc" "$ADDON.lua" icon.tga README.md "dist/$ADDON/"
+          cp "$ADDON.toc" "$ADDON.lua" icon.tga README.md CHANGELOG.md "dist/$ADDON/"
           if [ -f LICENSE ]; then cp LICENSE "dist/$ADDON/"; fi
           (cd dist && zip -r "$ADDON-${{ steps.meta.outputs.version }}.zip" "$ADDON")
           unzip -l "${{ steps.meta.outputs.zip }}"
@@ -76,10 +76,22 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # The release notes are this version's section of CHANGELOG.md; without
+          # one, GitHub writes them from the commits.
+          awk -v v="${{ steps.meta.outputs.version }}" '
+            /^## / { on = ($2 == v); next }
+            on { print }
+          ' CHANGELOG.md | sed -e :a -e '/./,$!d' -e '/^\n*$/{$d;N;ba' -e '}' > release-notes.md
+          if [ -s release-notes.md ]; then
+            notes=(--notes-file release-notes.md)
+          else
+            echo "::warning::CHANGELOG.md has no entries for ${{ steps.meta.outputs.version }} - using generated notes."
+            notes=(--generate-notes)
+          fi
           gh release create "${{ steps.meta.outputs.tag }}" "${{ steps.meta.outputs.zip }}" \
             --target "$GITHUB_SHA" \
             --title "${{ steps.meta.outputs.tag }}" \
-            --generate-notes
+            "${notes[@]}"
 
       # Needs: repo secret CF_API_TOKEN (https://legacy.curseforge.com/account/api-tokens)
       # and "## X-Curse-Project-ID: <id>" in the TOC. Skipped when either is missing.
@@ -121,7 +133,7 @@ jobs:
             '{displayName: $name, changelog: $log, changelogType: "markdown", releaseType: "release", gameVersions: [$gv]}')"
 
           curl -fsS -H "X-Api-Token: $CF_API_TOKEN" \
-            -F "metadata=$metadata" \
+            --form-string "metadata=$metadata" \
             -F "file=@$ZIP" \
             "https://wow.curseforge.com/api/projects/$PROJECT_ID/upload-file"
           echo

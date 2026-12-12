@@ -15,8 +15,12 @@ back the moment you leave.
 - You use **ElvUI** for everything else and want its group frames in dungeons, raids and the open world.
 - You don't want to switch ElvUI profiles or toggle frames by hand every time a battleground pops.
 
-Everything else (player, target, focus, pet, boss, arena, tank/assist, raid pets) is left alone, and
-nothing changes in arenas, dungeons, raids or the open world.
+Everything else (player, target, focus, pet, boss, arena enemy frames, tank/assist, raid pets) is left
+alone, and nothing changes in dungeons, raids or the open world.
+
+**Arenas are opt-in.** If your arena frame addon also shows your own team, `/bghider arena` makes the addon
+hide the same ElvUI party and raid frames inside arenas. It is off by default, because many arena addons
+only show enemies and you still need ElvUI's party frames there.
 
 Built and checked against ElvUI 16.04 on the Forever client (interface 16001).
 
@@ -48,6 +52,7 @@ Copy this folder to `Interface\AddOns\ElvUI_BattlegroundHider` (the folder name 
 | `/bghider` | Short status plus command list |
 | `/bghider on` | Enable automatic hiding and apply now |
 | `/bghider off` | Disable automatic hiding; frames follow your ElvUI profile |
+| `/bghider arena` | Toggle also hiding the frames in arenas (off by default) |
 | `/bghider status` | Diagnostics: versions, instance type, combat, per-group state |
 | `/bghider refresh` | Re-evaluate and apply now (deferred if in combat) |
 | `/bghider debug` | Toggle detailed logging |
@@ -79,13 +84,14 @@ stay hidden everywhere. The addon warns once at login when it sees this and chan
 
 Releases are built by GitHub Actions (`.github/workflows/release.yml`) on every push to `master`:
 
-1. Bump `## Version:` in the `.toc` on `develop`.
+1. Bump `## Version:` in the `.toc` on `develop` and add a `## <version> - <date>` section to `CHANGELOG.md`.
 2. Merge `develop` into `master` and push.
 3. CI builds the zip, creates the `v<version>` GitHub release with the zip attached, and uploads the same
-   file to CurseForge (needs the `CF_API_TOKEN` repository secret).
+   file to CurseForge (needs the `CF_API_TOKEN` repository secret). The version's section of `CHANGELOG.md`
+   becomes the release notes and the CurseForge changelog.
 
 If the version tag already exists, the run is skipped. No zip is committed to the repository.
 
 ## Saved variables
 
-`ElvUI_BattlegroundHiderDB` (account-wide): `enabled`, `debug`. No ElvUI data is stored.
+`ElvUI_BattlegroundHiderDB` (account-wide): `enabled`, `arena`, `debug`. No ElvUI data is stored.

@@ -3,6 +3,7 @@
 
 	Hides ElvUI's party / raid1 / raid2 / raid3 group headers while the player is
 	inside a battleground (instance type "pvp") and gives them back afterwards.
+	Optionally (off by default, /bghider arena) it does the same inside arenas.
 
 	How it works (see ElvUI/Game/Shared/Modules/UnitFrames/UnitFrames.lua):
 
@@ -44,7 +45,7 @@ local HIDE = 'hide'
 local RECHECK_DELAY = 1.5 -- one debounced re-check after zone transitions
 local PREFIX = '|cff1784d1BG Hider:|r '
 
-local defaults = { enabled = true, debug = false }
+local defaults = { enabled = true, arena = false, debug = false }
 
 local db -- ElvUI_BattlegroundHiderDB
 local E, UF -- ElvUI engine and its UnitFrames module
@@ -111,8 +112,14 @@ local function GetProfileName()
 	return 'unknown'
 end
 
+-- Battlegrounds always count; arenas only when the user opted in.
+local function InHideZone()
+	local instanceType = GetInstanceType()
+	return instanceType == 'pvp' or (instanceType == 'arena' and db and db.arena) or false
+end
+
 local function ShouldHide()
-	return db and db.enabled and InBattleground() or false
+	return db and db.enabled and InHideZone() or false
 end
 
 -- ---------------------------------------------------------------------------
@@ -314,6 +321,7 @@ local function PrintHelp()
 	Print('commands:')
 	print('  |cffffd200/bghider on|r - enable automatic hiding in battlegrounds')
 	print('  |cffffd200/bghider off|r - disable automatic hiding and show frames per your ElvUI profile')
+	print('  |cffffd200/bghider arena|r - toggle also hiding the frames in arenas (off by default)')
 	print('  |cffffd200/bghider status|r - show diagnostic information')
 	print('  |cffffd200/bghider refresh|r - re-evaluate and apply now (deferred if in combat)')
 	print('  |cffffd200/bghider debug|r - toggle detailed logging')
@@ -331,8 +339,9 @@ local function PrintStatus()
 		E and tostring(E.versionString or E.version) or 'n/a', YesNo(ElvUIReady())))
 	print(format('  ElvUI profile: %s', GetProfileName()))
 	print(format('  Instance type: %s (in instance: %s)', instanceType, YesNo(inInstance)))
-	print(format('  In battleground: %s', YesNo(instanceType == 'pvp')))
+	print(format('  In battleground: %s  in arena: %s', YesNo(instanceType == 'pvp'), YesNo(instanceType == 'arena')))
 	print(format('  Combat lockdown: %s', YesNo(InCombatLockdown())))
+	print(format('  Hide in arenas too: %s', YesNo(db.arena)))
 	print(format('  Auto-hide enabled: %s  debug: %s  waiting for combat to end: %s', YesNo(db.enabled), YesNo(db.debug), YesNo(pendingCombat)))
 
 	if ElvUIReady() then
@@ -355,7 +364,7 @@ local function SlashHandler(input)
 
 	if cmd == '' or cmd == 'help' then
 		if cmd == '' then
-			Print('auto-hide is %s. In battleground: %s.', db.enabled and 'enabled' or 'disabled', YesNo(InBattleground()))
+			Print('auto-hide is %s (arenas: %s). In battleground: %s.', db.enabled and 'enabled' or 'disabled', db.arena and 'on' or 'off', YesNo(InBattleground()))
 		end
 		PrintHelp()
 	elseif cmd == 'on' then
@@ -366,6 +375,10 @@ local function SlashHandler(input)
 		db.enabled = false
 		Print('automatic battleground hiding |cffff4040disabled|r.')
 		Reconcile('/bghider off')
+	elseif cmd == 'arena' then
+		db.arena = not db.arena
+		Print('hiding in arenas %s.', db.arena and '|cff40ff40enabled|r' or '|cffff4040disabled|r')
+		Reconcile('/bghider arena')
 	elseif cmd == 'restore' then
 		db.enabled = false
 		Reconcile('/bghider restore')
@@ -389,7 +402,7 @@ local function SlashHandler(input)
 		PrintHelp()
 	end
 
-	if pendingCombat and (cmd == 'on' or cmd == 'off') then
+	if pendingCombat and (cmd == 'on' or cmd == 'off' or cmd == 'arena') then
 		Print('in combat - the change will apply when combat ends.')
 	end
 end
