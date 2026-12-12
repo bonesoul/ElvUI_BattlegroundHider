@@ -1,9 +1,22 @@
 # ElvUI_BattlegroundHider
 
-Lightweight WoW Forever addon that hides ElvUI's **party, raid1, raid2 and raid3** frames while you are
-inside a battleground, so they don't duplicate BattleGroundEnemiesFixed. Everything else (player, target,
-focus, pet, boss, arena, tank/assist, raid pets) is left alone, and nothing changes in arenas, dungeons,
-raids or the open world.
+**The companion addon for BattleGroundEnemies, BattleGroundEnemiesFixed and other PvP frame addons that
+draw their own party and raid frames.**
+
+Those addons already show your team in a battleground. ElvUI keeps showing its own party and raid frames
+on top of them, so you end up with every teammate on screen twice. This addon removes the duplicate: it
+hides ElvUI's **party, raid1, raid2 and raid3** frames while you are inside a battleground and gives them
+back the moment you leave.
+
+## Who is this for
+
+- You use **BattleGroundEnemies** or **BattleGroundEnemiesFixed** (or a similar battleground frame addon)
+  for your allies and enemies.
+- You use **ElvUI** for everything else and want its group frames in dungeons, raids and the open world.
+- You don't want to switch ElvUI profiles or toggle frames by hand every time a battleground pops.
+
+Everything else (player, target, focus, pet, boss, arena, tank/assist, raid pets) is left alone, and
+nothing changes in arenas, dungeons, raids or the open world.
 
 Built and checked against ElvUI 16.04 on the Forever client (interface 16001).
 
