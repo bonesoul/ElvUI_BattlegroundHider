@@ -42,6 +42,20 @@ Copy this folder to `Interface\AddOns\ElvUI_BattlegroundHider` (the folder name 
 | `/bghider repair` | Review `"hide"` values stuck in the ElvUI profile; `/bghider repair confirm` resets them to ElvUI defaults |
 | `/bghider help` | Command list |
 
+## Screenshots
+
+`/bghider` – short status and the command list:
+
+![Output of /bghider: command list](assets/screenshots/help.png)
+
+`/bghider status` – versions, instance type, combat state and the per-group state:
+
+![Output of /bghider status](assets/screenshots/status.png)
+
+`/bghider repair` – checks the ElvUI profile for stuck `"hide"` values:
+
+![Output of /bghider repair](assets/screenshots/repair.png)
+
 ## Stale `"hide"` from Eltruism
 
 Eltruism's battleground option wrote `"hide"` into the profile itself. If that is still there, the frames
